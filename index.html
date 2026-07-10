@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Study Tracker - ARISE AGAIN</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .tab-content { display: none; }
+        .tab-content.active { display: flex; flex-direction: column; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans pb-24 md:pb-6 md:pt-6 min-h-screen flex flex-col">
+
+    <div id="welcome-overlay" class="fixed inset-0 bg-slate-950 z-50 flex flex-col items-center justify-center p-6 text-center">
+        <div class="max-w-sm w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+            <div class="w-16 h-16 bg-red-600/10 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto border border-red-500/20 animate-bounce">
+                <i class="fa-brands fa-youtube"></i>
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-slate-100">Welcome to Study Tracker!</h2>
+                <p class="text-indigo-400 font-medium text-sm mt-1">By Channel: @ARISEAGAIN09</p>
+                <p class="text-xs text-slate-400 mt-4 leading-relaxed">
+                    Ye website completely **FREE** hai isliye please channel ko subscribe karlo taaki hum aapke liye aise tools banate rhein!
+                </p>
+            </div>
+            
+            <div class="space-y-3 pt-2">
+                <a href="https://www.youtube.com/@ARISEAGAIN09" target="_blank" onclick="markSubscribed()" class="block w-full bg-red-600 hover:bg-red-500 text-white font-semibold py-3 rounded-xl transition text-sm tracking-wide shadow-lg shadow-red-900/20">
+                    <i class="fa-brands fa-youtube mr-2"></i> Subscribe Now
+                </a>
+                <button onclick="closeOverlay()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2.5 rounded-xl transition text-xs border border-slate-700/50">
+                    Continue to Dashboard <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <header class="w-full max-w-md mx-auto px-4 mb-4 flex justify-between items-center shrink-0 md:max-w-4xl">
+        <div>
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-indigo-500 bg-clip-text text-transparent">StudyTracker</h1>
+            <p class="text-xs text-slate-400">Powered by ARISE AGAIN</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-full px-3 py-1.5 flex items-center gap-2 text-sm">
+            <i class="fa-solid fa-fire text-orange-500 animate-pulse"></i>
+            <span class="font-semibold text-slate-200"><span id="streak-count">0</span> Day Streak</span>
+        </div>
+    </header>
+
+    <main class="w-full max-w-md mx-auto px-4 flex-1 flex flex-col md:max-w-4xl overflow-hidden">
+        
+        <div class="bg-gradient-to-r from-slate-900 to-indigo-950/40 border border-slate-800/80 rounded-2xl p-4 mb-4 relative overflow-hidden shrink-0">
+            <div class="absolute -right-4 -bottom-4 text-slate-800/20 text-7xl font-serif">“</div>
+            <p id="motivational-quote" class="text-sm italic text-slate-300 relative z-10">"The secret of getting ahead is getting started."</p>
+            <p id="quote-author" class="text-xs text-indigo-400 mt-1 font-medium">— Mark Twain</p>
+        </div>
+
+        <div id="dashboard-tab" class="tab-content active space-y-4 overflow-y-auto pb-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Exam Countdown</h3>
+                        <div class="flex items-baseline gap-2">
+                            <span id="countdown-days" class="text-4xl font-extrabold text-blue-400">--</span>
+                            <span class="text-sm text-slate-400">days left</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800/60 flex gap-2">
+                        <input type="date" id="exam-date-picker" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-blue-500 flex-grow">
+                        <button onclick="saveExamDate()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-1 rounded-lg transition font-medium">Set</button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 grid grid-cols-2 gap-2">
+                    <div class="p-2 bg-slate-950/50 rounded-xl border border-slate-800/50 flex flex-col justify-center">
+                        <span class="text-xs text-slate-400">Today's Study</span>
+                        <span id="today-hours" class="text-xl font-bold text-emerald-400 mt-1">0.0 hrs</span>
+                    </div>
+                    <div class="p-2 bg-slate-950/50 rounded-xl border border-slate-800/50 flex flex-col justify-center">
+                        <span class="text-xs text-slate-400">Topics Done</span>
+                        <span id="today-topics-count" class="text-xl font-bold text-indigo-400 mt-1">0</span>
+                    </div>
+                    <div class="p-2 bg-slate-950/50 rounded-xl border border-slate-800/50 flex flex-col justify-center col-span-2">
+                        <span class="text-xs text-slate-400 text-center">Daily Progress Target (6 hrs)</span>
+                        <div class="w-full bg-slate-800 rounded-full h-2 mt-2 overflow-hidden">
+                            <div id="weekly-progress-bar" class="bg-gradient-to-r from-blue-500 to-indigo-500 h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-sm font-semibold text-slate-200">Weekly Progress (Hours)</h3>
+                    <span class="text-xs text-slate-400">Last 7 Days</span>
+                </div>
+                <div class="h-48 w-full">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <h3 class="text-sm font-semibold text-slate-200 mb-3">Today's Activity Log</h3>
+                <div id="logs-container" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                    <p class="text-xs text-slate-500 text-center py-4">No data logged for today yet. Start studying!</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="logger-tab" class="tab-content space-y-6 overflow-y-auto">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <h2 class="text-lg font-bold text-slate-100 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-emerald-500"></i> Log Study Session
+                </h2>
+                <form id="log-form" onsubmit="handleLogSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Subject</label>
+                        <select id="log-subject" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Biology">Biology</option>
+                            <option value="English/Other">English / Other</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Duration (Hours)</label>
+                            <input type="number" id="log-hours" step="0.5" min="0.5" max="24" required placeholder="e.g. 2.5" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Status</label>
+                            <select id="log-status" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                                <option value="Completed">Completed</option>
+                                <option value="Revision Done">Revision Done</option>
+                                <option value="In Progress">In Progress</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Topic / Chapter Name</label>
+                        <input type="text" id="log-topic" required placeholder="e.g. Electrostatics, Chemical Bonding" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm py-2.5 rounded-xl transition mt-2">
+                        Save Session
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="pomodoro-tab" class="tab-content text-center justify-center items-center space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 max-w-md w-full flex flex-col items-center">
+                <div class="flex gap-2 mb-8 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button id="pomo-mode-study" onclick="setPomoMode('study')" class="px-4 py-1.5 rounded-lg text-xs font-medium transition bg-red-500/20 text-red-400">Study (25m)</button>
+                    <button id="pomo-mode-break" onclick="setPomoMode('break')" class="px-4 py-1.5 rounded-lg text-xs font-medium transition text-slate-400">Break (5m)</button>
+                </div>
+                <div class="w-52 h-52 rounded-full border-4 border-slate-800 flex flex-col justify-center items-center relative mb-8 shadow-2xl bg-slate-950/40">
+                    <span id="pomo-time" class="text-5xl font-mono font-bold tracking-tight text-slate-100">25:00</span>
+                    <span id="pomo-label" class="text-xs text-slate-400 uppercase tracking-widest mt-1">Focus Time</span>
+                </div>
+                <div class="flex gap-4 items-center justify-center w-full">
+                    <button id="pomo-reset-btn" onclick="resetPomo()" class="w-12 h-12 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-full flex items-center justify-center transition">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                    <button id="pomo-start-btn" onclick="togglePomo()" class="w-32 py-3 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 text-white font-semibold rounded-xl transition shadow-lg shadow-red-900/20">
+                        START
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="bot-tab" class="tab-content flex-1 flex flex-col min-h-0 space-y-3 pb-4">
+            <div class="bg-slate-900 border border-slate-800 p-1.5 rounded-xl flex gap-2 shrink-0">
+                <button id="bot-mode-chat" onclick="setBotMode('chat')" class="flex-1 text-center py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white transition">
+                    <i class="fa-solid fa-comments mr-1"></i> AI Study Bot
+                </button>
+                <button id="bot-mode-test" onclick="setBotMode('test')" class="flex-1 text-center py-2 text-xs font-semibold rounded-lg text-slate-400 hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-file-signature mr-1"></i> Interactive Test Mode
+                </button>
+            </div>
+
+            <div id="ai-chat-container" class="flex-1 min-h-0 bg-slate-900 border border-slate-800 rounded-2xl flex flex-col overflow-hidden">
+                <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 text-sm">
+                    <div class="flex gap-2 max-w-[85%]">
+                        <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-robot text-xs text-white"></i>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 p-3 rounded-2xl rounded-tl-none text-slate-200">
+                            Hello! Main aapka Groq AI powered study assistant hoon. Mujhse koi bhi doubts pucho, timetable maango ya type karo <b class="text-blue-400">"Test lo"</b> test generate karne ke liye!
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3 bg-slate-950 border-t border-slate-800 flex gap-2 shrink-0">
+                    <input type="text" id="chat-input" placeholder="Ask a doubt or type 'Test lo'..." onkeypress="if(event.key === 'Enter') sendChatMessage()" class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500">
+                    <button onclick="sendChatMessage()" class="bg-blue-600 hover:bg-blue-500 text-white w-10 h-10 rounded-xl flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-paper-plane text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="ai-test-container" class="hidden flex-1 min-h-0 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col overflow-hidden">
+                <div id="test-start-view" class="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-2xl border border-indigo-500/20">
+                        <i class="fa-solid fa-stopwatch"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-200">Concept test karne ke liye ready?</h3>
+                        <p class="text-xs text-slate-400 max-w-xs mt-1">Ye competitive exam format par based 3 MCQ questions ka quick test generate karega.</p>
+                    </div>
+                    <button onclick="startAITest()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-6 py-2.5 rounded-xl transition">
+                        Generate Quick Mock Test
+                    </button>
+                </div>
+
+                <div id="test-active-view" class="hidden flex-1 flex flex-col overflow-hidden">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4 shrink-0">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-400" id="test-progress">Question 1 of 3</span>
+                        <span class="text-xs font-mono bg-slate-950 border border-slate-800 px-2 py-1 rounded-md text-red-400" id="test-timer">02:00</span>
+                    </div>
+                    <div class="flex-1 overflow-y-auto space-y-4 pr-1">
+                        <p class="text-sm font-semibold text-slate-200" id="test-question-text">Loading question...</p>
+                        <div class="space-y-2" id="test-options-box"></div>
+                    </div>
+                    <div class="border-t border-slate-800 pt-3 mt-4 flex justify-end shrink-0">
+                        <button id="test-next-btn" onclick="nextTestQuestion()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2 rounded-lg transition disabled:opacity-50">
+                            Next Question
+                        </button>
+                    </div>
+                </div>
+
+                <div id="test-result-view" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 space-y-4">
+                    <div class="text-4xl">🎉</div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-200">Test Complete!</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Aapka result analysis:</p>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 w-full max-w-xs grid grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-xs text-slate-500 block">Score Achieved</span>
+                            <span id="test-score-ratio" class="text-2xl font-extrabold text-emerald-400">0/3</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 block">Accuracy</span>
+                            <span id="test-accuracy" class="text-2xl font-extrabold text-indigo-400">0%</span>
+                        </div>
+                    </div>
+                    <button onclick="resetTestView()" class="text-xs text-slate-400 hover:text-slate-200 underline">Try another test</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="youtube-tab" class="tab-content space-y-4 overflow-y-auto">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <h3 class="text-sm font-semibold text-slate-200 mb-1">Focus Mode YouTube Player</h3>
+                <p class="text-xs text-slate-400 mb-4">Koi bhi standard ya short YouTube link paste karein (bina kisi distraction ke lecture dekhne ke liye).</p>
+                <div class="flex gap-2">
+                    <input type="text" id="yt-url-input" placeholder="https://www.youtube.com/watch?v=... ya https://youtu.be/..." class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-purple-500">
+                    <button onclick="loadFocusVideo()" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition">Load Lecture</button>
+                </div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden aspect-video w-full flex flex-col justify-center items-center text-slate-600 relative">
+                <div id="yt-placeholder" class="text-center p-4">
+                    <i class="fa-brands fa-youtube text-4xl text-slate-700 mb-2"></i>
+                    <p class="text-xs text-slate-500">No active video loaded yet.</p>
+                </div>
+                <iframe id="yt-iframe" class="hidden w-full h-full absolute inset-0" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/90 backdrop-blur-md border-t border-slate-800/80 px-2 py-2 flex justify-around items-center z-40 md:top-0 md:bottom-auto md:max-w-xs md:left-auto md:right-4 md:mt-4 md:border md:rounded-2xl md:shadow-xl shrink-0">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center gap-1 text-blue-400 px-3 py-1.5 rounded-xl transition">
+            <i class="fa-solid fa-chart-pie text-lg"></i>
+            <span class="text-[10px] font-medium tracking-wide">Home</span>
+        </button>
+        <button onclick="switchTab('logger')" id="nav-logger" class="flex flex-col items-center justify-center gap-1 text-slate-400 px-3 py-1.5 rounded-xl transition">
+            <i class="fa-solid fa-circle-plus text-lg"></i>
+            <span class="text-[10px] font-medium tracking-wide">Log</span>
+        </button>
+        <button onclick="switchTab('pomodoro')" id="nav-pomodoro" class="flex flex-col items-center justify-center gap-1 text-slate-400 px-3 py-1.5 rounded-xl transition">
+            <i class="fa-solid fa-clock text-lg"></i>
+            <span class="text-[10px] font-medium tracking-wide">Pomo</span>
+        </button>
+        <button onclick="switchTab('bot')" id="nav-bot" class="flex flex-col items-center justify-center gap-1 text-slate-400 px-3 py-1.5 rounded-xl transition">
+            <i class="fa-solid fa-robot text-lg"></i>
+            <span class="text-[10px] font-medium tracking-wide">AI Bot</span>
+        </button>
+        <button onclick="switchTab('youtube')" id="nav-youtube" class="flex flex-col items-center justify-center gap-1 text-slate-400 px-3 py-1.5 rounded-xl transition">
+            <i class="fa-solid fa-play text-lg"></i>
+            <span class="text-[10px] font-medium tracking-wide">Focus YT</span>
+        </button>
+    </nav>
+
+    <script>
+        const GROQ_API_KEY = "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";
+
+        let trackingData = JSON.parse(localStorage.getItem('studyTracker_data')) || {
+            examDate: "",
+            streak: 0,
+            lastLoggedDate: "",
+            logs: [] 
+        };
+
+        const quotesCollection = [
+            { q: "Success isn't always about greatness. It's about consistency.", a: "Dwayne Johnson" },
+            { q: "Your IIT-JEE/NEET rank is determined by what you do on ordinary days.", a: "ARISE AGAIN" },
+            { q: "Don't count the days, make the days count.", a: "Muhammad Ali" },
+            { q: "Concepts clear hain toh exam automatic clear hoga!", a: "Pro Tip" }
+        ];
+
+        let chartInstance = null;
+        let pomoInterval = null;
+        let pomoTimeRemaining = 25 * 60; 
+        let pomoCurrentMode = 'study'; 
+        let isPomoRunning = false;
+
+        const testBank = [
+            { q: "Which of the following elements has the highest first ionization enthalpy?", o: ["Nitrogen", "Oxygen", "Carbon", "Boron"], a: 0 },
+            { q: "If a particle moves in a circle of radius R with constant speed v, its acceleration is:", o: ["Zero", "v²/R towards center", "v²/R away from center", "vR angularly"], a: 1 },
+            { q: "Which cell organelle is known as the powerhouse of the cell?", o: ["Golgi apparatus", "Ribosome", "Mitochondria", "Lysosome"], a: 2 }
+        ];
+        let testActiveIndex = 0;
+        let testScore = 0;
+        let testTimerInterval = null;
+        let testTimeLeft = 120;
+        let selectedOptionIndex = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if(sessionStorage.getItem('overlay_closed') === 'true') {
+                document.getElementById('welcome-overlay').classList.add('hidden');
+            }
+            initStreak();
+            displayRandomQuote();
+            updateCountdownDisplay();
+            updateStatsSummary();
+            renderLogsList();
+            renderChart();
+        });
+
+        function markSubscribed() {
+            sessionStorage.setItem('subscribed_intent', 'true');
+        }
+
+        function closeOverlay() {
+            document.getElementById('welcome-overlay').classList.add('hidden');
+            sessionStorage.setItem('overlay_closed', 'true');
+        }
+
+        function saveData() {
+            localStorage.setItem('studyTracker_data', JSON.stringify(trackingData));
+        }
+
+        function displayRandomQuote() {
+            const randIdx = Math.floor(Math.random() * quotesCollection.length);
+            document.getElementById('motivational-quote').innerText = `"${quotesCollection[randIdx].q}"`;
+            document.getElementById('quote-author').innerText = `— ${quotesCollection[randIdx].a}`;
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(element => element.classList.remove('active'));
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+
+            const tabKeys = ['dashboard', 'logger', 'pomodoro', 'bot', 'youtube'];
+            tabKeys.forEach(k => {
+                const navBtn = document.getElementById(`nav-${k}`);
+                if (k === tabId) {
+                    navBtn.className = "flex flex-col items-center justify-center gap-1 text-blue-400 px-3 py-1.5 rounded-xl transition";
+                } else {
+                    navBtn.className = "flex flex-col items-center justify-center gap-1 text-slate-400 px-3 py-1.5 rounded-xl transition";
+                }
+            });
+
+            if (tabId === 'dashboard') {
+                updateStatsSummary();
+                renderLogsList();
+                if(chartInstance) { chartInstance.destroy(); }
+                renderChart();
+            }
+            
+            if (tabId === 'bot') {
+                setTimeout(() => {
+                    const msgBox = document.getElementById('chat-messages');
+                    msgBox.scrollTop = msgBox.scrollHeight;
+                }, 50);
+            }
+        }
+
+        function initStreak() {
+            const todayStr = new Date().toDateString();
+            if (trackingData.lastLoggedDate) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (trackingData.lastLoggedDate === todayStr) {
+                } else if (trackingData.lastLoggedDate === yesterday.toDateString()) {
+                } else {
+                    trackingData.streak = 0; 
+                }
+            }
+            document.getElementById('streak-count').innerText = trackingData.streak;
+            saveData();
+        }
+
+        function saveExamDate() {
+            const pickerVal = document.getElementById('exam-date-picker').value;
+            if(pickerVal) {
+                trackingData.examDate = pickerVal;
+                saveData();
+                updateCountdownDisplay();
+            }
+        }
+
+        function updateCountdownDisplay() {
+            if (trackingData.examDate) {
+                document.getElementById('exam-date-picker').value = trackingData.examDate;
+                const target = new Date(trackingData.examDate).getTime();
+                const now = new Date().getTime();
+                const difference = target - now;
+                
+                if (difference > 0) {
+                    const totalDays = Math.ceil(difference / (1000 * 60 * 60 * 24));
+                    document.getElementById('countdown-days').innerText = totalDays;
+                    return;
+                }
+            }
+            document.getElementById('countdown-days').innerText = "--";
+        }
+
+        function updateStatsSummary() {
+            const todayStr = new Date().toDateString();
+            const localLogs = trackingData.logs.filter(l => new Date(l.timestamp).toDateString() === todayStr);
+            
+            let totalHours = 0;
+            localLogs.forEach(l => totalHours += parseFloat(l.hours));
+            
+            document.getElementById('today-hours').innerText = `${totalHours.toFixed(1)} hrs`;
+            document.getElementById('today-topics-count').innerText = localLogs.length;
+
+            const targetPct = Math.min((totalHours / 6) * 100, 100);
+            document.getElementById('weekly-progress-bar').style.width = `${targetPct}%`;
+        }
+
+        function handleLogSubmit(e) {
+            e.preventDefault();
+            const subject = document.getElementById('log-subject').value;
+            const hours = parseFloat(document.getElementById('log-hours').value);
+            const status = document.getElementById('log-status').value;
+            const topic = document.getElementById('log-topic').value;
+
+            const newLog = {
+                id: Date.now(),
+                subject,
+                hours,
+                status,
+                topic,
+                timestamp: new Date().toISOString()
+            };
+
+            const todayStr = new Date().toDateString();
+            if (trackingData.lastLoggedDate !== todayStr) {
+                trackingData.streak += 1;
+                trackingData.lastLoggedDate = todayStr;
+            }
+
+            trackingData.logs.push(newLog);
+            saveData();
+            
+            document.getElementById('log-form').reset();
+            initStreak();
+            switchTab('dashboard');
+        }
+
+        function renderLogsList() {
+            const todayStr = new Date().toDateString();
+            const container = document.getElementById('logs-container');
+            const todayLogs = trackingData.logs.filter(l => new Date(l.timestamp).toDateString() === todayStr);
+
+            if(todayLogs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">No data logged for today yet. Start studying!</p>`;
+                return;
+            }
+
+            container.innerHTML = todayLogs.reverse().map(l => `
+                <div class="bg-slate-950 border border-slate-800/80 p-2.5 rounded-xl flex justify-between items-center text-xs">
+                    <div>
+                        <span class="font-bold text-blue-400 mr-2">[${l.subject}]</span>
+                        <span class="text-slate-200">${l.topic}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-semibold block text-slate-300">${l.hours} hrs</span>
+                        <span class="text-[10px] text-slate-500">${l.status}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('weeklyChart').getContext('2d');
+            const labels = [];
+            const hoursData = [];
+            
+            for(let i=6; i>=0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+                
+                const matchStr = d.toDateString();
+                let sum = 0;
+                trackingData.logs.forEach(l => {
+                    if(new Date(l.timestamp).toDateString() === matchStr) {
+                        sum += l.hours;
+                    }
+                });
+                hoursData.push(sum);
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Study Hours',
+                        data: hoursData,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#94a3b8', font: { size: 10 } },
+                            min: 0
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function setPomoMode(mode) {
+            pomoCurrentMode = mode;
+            const studyBtn = document.getElementById('pomo-mode-study');
+            const breakBtn = document.getElementById('pomo-mode-break');
+            
+            if(mode === 'study') {
+                pomoTimeRemaining = 25 * 60;
+                studyBtn.className = "px-4 py-1.5 rounded-lg text-xs font-medium transition bg-red-500/20 text-red-400";
+                breakBtn.className = "px-4 py-1.5 rounded-lg text-xs font-medium transition text-slate-400";
+                document.getElementById('pomo-label').innerText = "Focus Time";
+            } else {
+                pomoTimeRemaining = 5 * 60;
+                breakBtn.className = "px-4 py-1.5 rounded-lg text-xs font-medium transition bg-emerald-500/20 text-emerald-400";
+                studyBtn.className = "px-4 py-1.5 rounded-lg text-xs font-medium transition text-slate-400";
+                document.getElementById('pomo-label').innerText = "Short Break";
+            }
+            resetPomo();
+        }
+
+        function togglePomo() {
+            const startBtn = document.getElementById('pomo-start-btn');
+            if(isPomoRunning) {
+                clearInterval(pomoInterval);
+                isPomoRunning = false;
+                startBtn.innerText = "START";
+                startBtn.className = "w-32 py-3 bg-gradient-to-r from-red-600 to-rose-600 text-white font-semibold rounded-xl transition";
+            } else {
+                isPomoRunning = true;
+                startBtn.innerText = "PAUSE";
+                startBtn.className = "w-32 py-3 bg-slate-800 text-slate-200 font-semibold rounded-xl transition";
+                pomoInterval = setInterval(() => {
+                    if (pomoTimeRemaining > 0) {
+                        pomoTimeRemaining--;
+                        updatePomoUI();
+                    } else {
+                        clearInterval(pomoInterval);
+                        alert(pomoCurrentMode === 'study' ? "Great job! Break time." : "Break over! Let's get back to work.");
+                        setPomoMode(pomoCurrentMode === 'study' ? 'break' : 'study');
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetPomo() {
+            clearInterval(pomoInterval);
+            isPomoRunning = false;
+            pomoTimeRemaining = pomoCurrentMode === 'study' ? 25 * 60 : 5 * 60;
+            updatePomoUI();
+            const startBtn = document.getElementById('pomo-start-btn');
+            startBtn.innerText = "START";
+            startBtn.className = "w-32 py-3 bg-gradient-to-r from-red-600 to-rose-600 text-white font-semibold rounded-xl transition";
+        }
+
+        function updatePomoUI() {
+            const mins = Math.floor(pomoTimeRemaining / 60).toString().padStart(2, '0');
+            const secs = (pomoTimeRemaining % 60).toString().padStart(2, '0');
+            document.getElementById('pomo-time').innerText = `${mins}:${secs}`;
+        }
+
+        function setBotMode(mode) {
+            const chatContainer = document.getElementById('ai-chat-container');
+            const testContainer = document.getElementById('ai-test-container');
+            const chatToggleBtn = document.getElementById('bot-mode-chat');
+            const testToggleBtn = document.getElementById('bot-mode-test');
+
+            if(mode === 'chat') {
+                chatContainer.classList.remove('hidden');
+                testContainer.classList.add('hidden');
+                chatToggleBtn.className = "flex-1 text-center py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white transition";
+                testToggleBtn.className = "flex-1 text-center py-2 text-xs font-semibold rounded-lg text-slate-400 hover:bg-slate-800 transition";
+                setTimeout(() => {
+                    const msgBox = document.getElementById('chat-messages');
+                    msgBox.scrollTop = msgBox.scrollHeight;
+                }, 50);
+            } else {
+                testContainer.classList.remove('hidden');
+                chatContainer.classList.add('hidden');
+                testToggleBtn.className = "flex-1 text-center py-2 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition";
+                chatToggleBtn.className = "flex-1 text-center py-2 text-xs font-semibold rounded-lg text-slate-400 hover:bg-slate-800 transition";
+            }
+        }
+
+        async function sendChatMessage() {
+            const inputEl = document.getElementById('chat-input');
+            const text = inputEl.value.trim();
+            if(!text) return;
+
+            appendMessage('user', text);
+            inputEl.value = "";
+
+            let lower = text.toLowerCase();
+            if (lower.includes('test lo') || lower.includes('test') || lower.includes('exam')) {
+                appendMessage('bot', "Sure! Chaliye aapka test start karte hain...");
+                setTimeout(() => {
+                    setBotMode('test');
+                    startAITest();
+                }, 800);
+                return;
+            }
+
+            const typingId = "msg-" + Date.now();
+            appendPlaceholderBotMessage(typingId);
+
+            try {
+                const response = mixResponse(await callGroqAPI(text));
+                removePlaceholderAndAddMessage(typingId, response);
+            } catch (error) {
+                removePlaceholderAndAddMessage(typingId, "Sorry, abhi network issue hai. Please try again! Tab tak aap self-study framework follow karein.");
+            }
+        }
+
+        async function callGroqAPI(userPrompt) {
+            const systemPrompt = "You are a helpful AI study assistant for Indian students preparing for JEE, NEET, and Boards. Guide them with motivation, timetables, and concise concepts. Keep explanations sharp, practical, and highly friendly using a mix of Hindi and English (Hinglish). Always encourage consistency.";
+            
+            const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${GROQ_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: "llama-3.3-70b-versatile",
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: userPrompt }
+                    ],
+                    temperature: 0.7
+                })
+            });
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        function appendMessage(sender, msgText) {
+            const wrapper = document.getElementById('chat-messages');
+            const item = document.createElement('div');
+            item.className = sender === 'user' ? "flex gap-2 max-w-[85%] ml-auto justify-end shrink-0" : "flex gap-2 max-w-[85%] shrink-0";
+            item.innerHTML = sender === 'user' ? `
+                <div class="bg-blue-600 text-white p-3 rounded-2xl rounded-tr-none text-slate-200">${msgText}</div>
+            ` : `
+                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-robot text-xs text-white"></i></div>
+                <div class="bg-slate-950 border border-slate-800 p-3 rounded-2xl rounded-tl-none text-slate-200 whitespace-pre-line">${msgText}</div>
+            `;
+            wrapper.appendChild(item);
+            wrapper.scrollTop = wrapper.scrollHeight;
+        }
+
+        function appendPlaceholderBotMessage(id) {
+            const wrapper = document.getElementById('chat-messages');
+            const item = document.createElement('div');
+            item.className = "flex gap-2 max-w-[85%] shrink-0";
+            item.id = id;
+            item.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-robot text-xs text-white"></i></div>
+                <div class="bg-slate-950 border border-slate-800 p-3 rounded-2xl rounded-tl-none text-slate-400 italic flex items-center gap-2">
+                    Thinking... <i class="fa-solid fa-ellipsis fa-bounce text-xs"></i>
+                </div>
+            `;
+            wrapper.appendChild(item);
+            wrapper.scrollTop = wrapper.scrollHeight;
+        }
+
+        function removePlaceholderAndAddMessage(id, realText) {
+            const placeholder = document.getElementById(id);
+            if(placeholder) {
+                placeholder.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-robot text-xs text-white"></i></div>
+                    <div class="bg-slate-950 border border-slate-800 p-3 rounded-2xl rounded-tl-none text-slate-200 whitespace-pre-line">${realText}</div>
+                `;
+                const wrapper = document.getElementById('chat-messages');
+                wrapper.scrollTop = wrapper.scrollHeight;
+            }
+        }
+        
+        function mixResponse(txt) {
+            return txt + "\n\n---\n*💡 Preparation tips ke liye **ARISE AGAIN** YouTube channel ko subscribe karna na bhulein!*";
+        }
+
+        function startAITest() {
+            document.getElementById('test-start-view').classList.add('hidden');
+            document.getElementById('test-result-view').classList.add('hidden');
+            document.getElementById('test-active-view').classList.remove('hidden');
+            
+            testActiveIndex = 0;
+            testScore = 0;
+            testTimeLeft = 120; 
+            loadTestQuestion();
+
+            clearInterval(testTimerInterval);
+            testTimerInterval = setInterval(() => {
+                if(testTimeLeft > 0) {
+                    testTimeLeft--;
+                    let m = Math.floor(testTimeLeft/60).toString().padStart(2, '0');
+                    let s = (testTimeLeft%60).toString().padStart(2, '0');
+                    document.getElementById('test-timer').innerText = `${m}:${s}`;
+                } else {
+                    evaluateAndFinishTest();
+                }
+            }, 1000);
+        }
+
+        function loadTestQuestion() {
+            selectedOptionIndex = null;
+            document.getElementById('test-next-btn').disabled = true;
+            document.getElementById('test-progress').innerText = `Question ${testActiveIndex + 1} of ${testBank.length}`;
+            
+            const item = testBank[testActiveIndex];
+            document.getElementById('test-question-text').innerText = item.q;
+
+            const box = document.getElementById('test-options-box');
+            box.innerHTML = item.o.map((option, idx) => `
+                <button onclick="selectTestOption(${idx})" id="opt-${idx}" class="w-full text-left bg-slate-950 hover:bg-slate-800 border border-slate-800 p-3 rounded-xl text-xs text-slate-300 transition flex items-center gap-3">
+                    <span class="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-[10px] text-slate-400 shrink-0">${String.fromCharCode(65+idx)}</span>
+                    <span>${option}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectTestOption(idx) {
+            selectedOptionIndex = idx;
+            document.getElementById('test-next-btn').disabled = false;
+            for(let i=0; i<4; i++) {
+                const btn = document.getElementById(`opt-${i}`);
+                if(btn) {
+                    if(i === idx) {
+                        btn.className = "w-full text-left bg-indigo-600/20 border-2 border-indigo-500 p-3 rounded-xl text-xs text-indigo-300 transition flex items-center gap-3";
+                    } else {
+                        btn.className = "w-full text-left bg-slate-950 border border-slate-800 p-3 rounded-xl text-xs text-slate-300 transition flex items-center gap-3";
+                    }
+                }
+            }
+        }
+
+        function nextTestQuestion() {
+            if(selectedOptionIndex === testBank[testActiveIndex].a) {
+                testScore++;
+            }
+            if(testActiveIndex < testBank.length - 1) {
+                testActiveIndex++;
+                loadTestQuestion();
+            } else {
+                evaluateAndFinishTest();
+            }
+        }
+
+        function evaluateAndFinishTest() {
+            clearInterval(testTimerInterval);
+            document.getElementById('test-active-view').classList.add('hidden');
+            document.getElementById('test-result-view').classList.remove('hidden');
+
+            document.getElementById('test-score-ratio').innerText = `${testScore} / ${testBank.length}`;
+            const accuracyPct = Math.round((testScore / testBank.length) * 100);
+            document.getElementById('test-accuracy').innerText = `${accuracyPct}%`;
+        }
+
+        function resetTestView() {
+            document.getElementById('test-result-view').classList.add('hidden');
+            document.getElementById('test-start-view').classList.remove('hidden');
+        }
+
+        function loadFocusVideo() {
+            const rawUrl = document.getElementById('yt-url-input').value.trim();
+            let videoId = "";
+
+            try {
+                if (rawUrl.includes('youtube.com/shorts/')) {
+                    videoId = rawUrl.split('shorts/')[1]?.split('?')[0]?.split('&')[0];
+                } else if (rawUrl.includes('v=')) {
+                    videoId = rawUrl.split('v=')[1]?.split('&')[0];
+                } else if (rawUrl.includes('youtu.be/')) {
+                    videoId = rawUrl.split('youtu.be/')[1]?.split('?')[0]?.split('&')[0];
+                } else if (rawUrl.includes('embed/')) {
+                    videoId = rawUrl.split('embed/')[1]?.split('?')[0];
+                }
+            } catch(err) {
+                videoId = "";
+            }
+
+            const frame = document.getElementById('yt-iframe');
+            const placeholder = document.getElementById('yt-placeholder');
+
+            if(videoId && videoId.length >= 11) {
+                placeholder.classList.add('hidden');
+                frame.classList.remove('hidden');
+                frame.src = `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&autoplay=1`;
+            } else {
+                alert("URL format unrecognized. Kripya valid YouTube ya Shorts link paste karein.");
+            }
+        }
+    </script>
+</body>
+</html>
